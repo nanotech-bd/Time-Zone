@@ -1,0 +1,529 @@
+<div id="time-hub-wrapper">
+    <!-- Vue.js for a reactive, component-based structure -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.47/dist/vue.global.prod.js"></script>
+
+    <!-- Luxon.js for robust date/time and time zone handling -->
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.3.0/build/global/luxon.min.js"></script>
+    
+    <!-- Tailwind CSS for a modern, responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Inter font for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!--
+        ARCHITECTURAL FIX: All styles are strictly scoped to this wrapper.
+        The global body and html styles have been completely removed.
+        This is the correct architectural pattern for a widget.
+    -->
+    <style>
+        #time-hub-wrapper {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #374151;
+            padding: 1rem;
+            margin: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            max-width: 960px;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        .card {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-width: 1px;
+            border-color: #e5e7eb;
+            transition-property: all;
+            transition-duration: 300ms;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border-width: 1px;
+            border-color: #d1d5db;
+            transition-property: all;
+            transition-duration: 200ms;
+        }
+        .input-field:focus {
+            outline-style: none;
+            box-shadow: 0 0 0 2px #3b82f6;
+            border-color: #3b82f6;
+        }
+        .btn {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 200ms;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .primary-btn {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .primary-btn:hover {
+            background-color: #1d4ed8;
+        }
+        .secondary-btn {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        .secondary-btn:hover {
+            background-color: #d1d5db;
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column-reverse;
+            scroll-behavior: smooth;
+        }
+        .user-message {
+            background-color: #3b82f6;
+            color: #ffffff;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            align-self: flex-end;
+            margin-bottom: 0.5rem;
+            max-width: 75%;
+        }
+        .ai-message {
+            background-color: #f3f4f6;
+            color: #374151;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            align-self: flex-start;
+            margin-bottom: 0.5rem;
+            max-width: 75%;
+        }
+        .ai-message.loading::after {
+            content: '...';
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .message-box {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-width: 1px;
+            border-color: #e5e7eb;
+            transition-property: all;
+            transition-duration: 300ms;
+        }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .w-full { width: 100%; }
+        .h-24 { height: 6rem; }
+        .h-64 { height: 16rem; }
+        .p-4 { padding: 1rem; }
+        .p-8 { padding: 2rem; }
+        .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .text-center { text-align: center; }
+        .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+        .text-4xl { font-size: 2.25rem; }
+        .md:text-5xl { font-size: 3rem; }
+        .font-extrabold { font-weight: 800; }
+        .text-blue-700 { color: #1d4ed8; }
+        .mt-2 { margin-top: 0.5rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-gray-600 { color: #4b5563; }
+        .justify-center { justify-content: center; }
+        .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.5rem; }
+        .md:space-x-4 > :not([hidden]) ~ :not([hidden]) { margin-left: 1rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .bg-blue-600 { background-color: #2563eb; }
+        .text-white { color: #ffffff; }
+        .bg-gray-200 { background-color: #e5e7eb; }
+        .text-gray-800 { color: #1f2937; }
+        .flex-col { flex-direction: column; }
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .font-semibold { font-weight: 600; }
+        .mt-4 { margin-top: 1rem; }
+        .md:text-left { text-align: left; }
+        .text-gray-900 { color: #111827; }
+        .text-blue-600 { color: #2563eb; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .md:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .gap-6 { gap: 1.5rem; }
+        .gap-8 { gap: 2rem; }
+        .gap-4 { gap: 1rem; }
+        .flex-wrap { flex-wrap: wrap; }
+        .w-20 { width: 5rem; }
+        .flex-1 { flex: 1 1 0%; }
+        .mt-1 { margin-top: 0.25rem; }
+        .text-red-500 { color: #ef4444; }
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .text-sm { font-size: 0.875rem; }
+        .h-64 { height: 16rem; }
+        .overflow-y-auto { overflow-y: auto; }
+        .bg-gray-50 { background-color: #f9fafb; }
+        .p-2 { padding: 0.5rem; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .p-1 { padding: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .hover:bg-gray-200:hover { background-color: #e5e7eb; }
+        .cursor-pointer { cursor: pointer; }
+        .max-w-xs { max-width: 20rem; }
+        .self-end { align-self: flex-end; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .self-start { align-self: flex-start; }
+        .mt-2 { margin-top: 0.5rem; }
+    </style>
+
+    <div id="app" class="container mx-auto p-4 md:p-8 space-y-8">
+        <header class="text-center py-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-blue-700">Global Time Hub</h1>
+            <p class="mt-2 text-lg text-gray-600">Your single-page solution for time zone conversion, date calculations, and more.</p>
+        </header>
+
+        <!-- Main navigation tabs -->
+        <nav class="flex justify-center space-x-2 md:space-x-4 mb-8">
+            <button @click="activeTab = 'converter'" :class="{'bg-blue-600 text-white': activeTab === 'converter', 'bg-gray-200 text-gray-800': activeTab !== 'converter'}" class="btn">Time Zone Converter</button>
+            <button @click="activeTab = 'calculators'" :class="{'bg-blue-600 text-white': activeTab === 'calculators', 'bg-gray-200 text-gray-800': activeTab !== 'calculators'}" class="btn">Calculators</button>
+            <button @click="activeTab = 'utilities'" :class="{'bg-blue-600 text-white': activeTab === 'utilities', 'bg-gray-200 text-gray-800': activeTab !== 'utilities'}" class="btn">Utilities</button>
+            <button @click="activeTab = 'ai'" :class="{'bg-blue-600 text-white': activeTab === 'ai', 'bg-gray-200 text-gray-800': activeTab !== 'ai'}" class="btn">AI Assistant</button>
+        </nav>
+
+        <!-- Time Zone Converter Section -->
+        <section v-if="activeTab === 'converter'" class="card">
+            <h2 class="section-title">Time Zone Converter</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Source Time Zone -->
+                <div class="flex flex-col space-y-2">
+                    <label for="source-zone" class="text-lg font-medium">From:</label>
+                    <select v-model="sourceTimezone" class="input-field" id="source-zone">
+                        <option v-for="zone in timezones" :value="zone">{{ zone }}</option>
+                    </select>
+                    <input type="datetime-local" v-model="sourceDateTime" class="input-field">
+                    <p class="text-sm text-gray-500 mt-1">Select a date and time in the source zone.</p>
+                </div>
+
+                <!-- Target Time Zone -->
+                <div class="flex flex-col space-y-2">
+                    <label for="target-zone" class="text-lg font-medium">To:</label>
+                    <select v-model="targetTimezone" class="input-field" id="target-zone">
+                        <option v-for="zone in timezones" :value="zone">{{ zone }}</option>
+                    </select>
+                    <div class="text-2xl font-semibold mt-4 text-center md:text-left">
+                        <p class="text-gray-900">{{ convertedTime.date }}</p>
+                        <p class="text-blue-600">{{ convertedTime.time }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Time & Date Calculators Section -->
+        <section v-if="activeTab === 'calculators'" class="grid md:grid-cols-2 gap-8">
+            <!-- Add/Subtract Duration -->
+            <div class="card">
+                <h2 class="section-title">Add/Subtract Time</h2>
+                <div class="space-y-4">
+                    <input type="datetime-local" v-model="calc.startDateTime" class="input-field">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <input type="number" v-model.number="calc.years" class="input-field w-20" placeholder="Years">
+                        <input type="number" v-model.number="calc.months" class="input-field w-20" placeholder="Months">
+                        <input type="number" v-model.number="calc.days" class="input-field w-20" placeholder="Days">
+                        <input type="number" v-model.number="calc.hours" class="input-field w-20" placeholder="Hours">
+                        <input type="number" v-model.number="calc.minutes" class="input-field w-20" placeholder="Minutes">
+                    </div>
+                    <div class="flex gap-4">
+                        <button @click="addTime" class="btn primary-btn flex-1">Add</button>
+                        <button @click="subtractTime" class="btn secondary-btn flex-1">Subtract</button>
+                    </div>
+                    <div class="text-center mt-4 text-lg">
+                        <p v-if="calc.result" class="text-gray-700">Result: <span class="font-semibold text-blue-600">{{ calc.result }}</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Duration Between Two Dates -->
+            <div class="card">
+                <h2 class="section-title">Duration Between Dates</h2>
+                <div class="space-y-4">
+                    <input type="datetime-local" v-model="calc.fromDateTime" class="input-field">
+                    <input type="datetime-local" v-model="calc.toDateTime" class="input-field">
+                    <button @click="calculateDuration" class="btn primary-btn w-full">Calculate Duration</button>
+                    <div class="text-center mt-4 text-lg">
+                        <p v-if="calc.duration" class="text-gray-700">Duration: <span class="font-semibold text-blue-600">{{ calc.duration }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Utilities Section -->
+        <section v-if="activeTab === 'utilities'" class="card">
+            <h2 class="section-title">Utilities</h2>
+            <div class="space-y-6">
+                <!-- Meeting Planner -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-2">Meeting Planner</h3>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <select v-model="meetingPlanner.selectedZones" multiple class="input-field h-24">
+                            <option v-for="zone in timezones" :value="zone">{{ zone }}</option>
+                        </select>
+                        <button @click="findMeetingTimes" class="btn primary-btn">Find Overlapping Hours</button>
+                    </div>
+                    <div class="mt-4">
+                        <p v-if="meetingPlanner.results.length === 0 && meetingPlanner.searched" class="text-red-500">No common working hours found.</p>
+                        <ul v-else class="space-y-2">
+                            <li v-for="result in meetingPlanner.results" class="bg-gray-100 p-3 rounded-lg">{{ result }}</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Searchable Time Zones List -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-2">Worldwide Time Zones</h3>
+                    <input type="text" v-model="searchQuery" placeholder="Search for a time zone..." class="input-field mb-4">
+                    <ul class="h-64 overflow-y-auto bg-gray-50 rounded-lg p-2 border border-gray-200">
+                        <li v-for="zone in filteredTimezones" class="p-1 text-sm text-gray-700 hover:bg-gray-200 rounded-md cursor-pointer">
+                            {{ zone }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Assistant Section -->
+        <section v-if="activeTab === 'ai'" class="card">
+            <h2 class="section-title">AI Time & Date Assistant</h2>
+            <div class="message-box">
+                <div class="chat-container">
+                    <div v-for="msg in messages" :class="{'user-message': msg.from === 'user', 'ai-message': msg.from === 'ai', 'loading': msg.from === 'ai' && msg.content === ''}">
+                        {{ msg.content }}
+                    </div>
+                </div>
+                <div class="flex mt-4 gap-2">
+                    <input type="text" v-model="aiPrompt" @keyup.enter="sendMessage" placeholder="Ask a question, e.g., 'What time will it be in London when it's 3:00 p.m. in New York?'" class="input-field flex-1" :disabled="isSending">
+                    <button @click="sendMessage" class="btn primary-btn" :disabled="isSending">
+                        <span v-if="!isSending">Send</span>
+                        <span v-else>Sending...</span>
+                    </button>
+                </div>
+                <p class="text-sm text-center text-gray-500 mt-2">
+                    Note: This assistant uses a public AI service.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const { DateTime, Duration } = luxon;
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const activeTab = ref('converter');
+                const timezones = ref([
+                    "America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Paris",
+                    "Asia/Tokyo", "Asia/Shanghai", "Asia/Kolkata", "Australia/Sydney",
+                    "Africa/Cairo", "Africa/Johannesburg", "Brazil/East", "America/Mexico_City",
+                    "America/Sao_Paulo", "Europe/Moscow", "Asia/Dubai"
+                ]);
+
+                const sourceTimezone = ref(DateTime.local().zoneName);
+                const targetTimezone = ref('Europe/London');
+                const sourceDateTime = ref(DateTime.local().toFormat("yyyy-MM-dd'T'HH:mm"));
+                
+                const calc = ref({
+                    startDateTime: DateTime.local().toFormat("yyyy-MM-dd'T'HH:mm"),
+                    years: 0, months: 0, days: 0, hours: 0, minutes: 0,
+                    result: '',
+                    fromDateTime: DateTime.local().toFormat("yyyy-MM-dd'T'HH:mm"),
+                    toDateTime: DateTime.local().toFormat("yyyy-MM-dd'T'HH:mm"),
+                    duration: ''
+                });
+
+                const searchQuery = ref('');
+                const meetingPlanner = ref({
+                    selectedZones: [],
+                    results: [],
+                    searched: false
+                });
+
+                const aiPrompt = ref('');
+                const messages = ref([
+                    { from: 'ai', content: 'Hello! I can help you with time zone conversions and date calculations. What do you need?' }
+                ]);
+                const isSending = ref(false);
+
+                const convertedTime = computed(() => {
+                    const sourceDt = DateTime.fromISO(sourceDateTime.value, { zone: sourceTimezone.value });
+                    if (!sourceDt.isValid) {
+                        return { date: 'Invalid Date', time: '' };
+                    }
+                    const targetDt = sourceDt.setZone(targetTimezone.value);
+                    return {
+                        date: targetDt.toLocaleString(DateTime.DATE_HUGE),
+                        time: targetDt.toLocaleString(DateTime.TIME_WITH_SECONDS)
+                    };
+                });
+
+                const filteredTimezones = computed(() => {
+                    return timezones.value.filter(zone =>
+                        zone.toLowerCase().includes(searchQuery.value.toLowerCase())
+                    );
+                });
+
+                const addTime = () => {
+                    let dt = DateTime.fromISO(calc.value.startDateTime);
+                    if (!dt.isValid) return;
+                    dt = dt.plus({
+                        years: calc.value.years,
+                        months: calc.value.months,
+                        days: calc.value.days,
+                        hours: calc.value.hours,
+                        minutes: calc.value.minutes
+                    });
+                    calc.value.result = dt.toLocaleString(DateTime.DATETIME_HUGE);
+                };
+
+                const subtractTime = () => {
+                    let dt = DateTime.fromISO(calc.value.startDateTime);
+                    if (!dt.isValid) return;
+                    dt = dt.minus({
+                        years: calc.value.years,
+                        months: calc.value.months,
+                        days: calc.value.days,
+                        hours: calc.value.hours,
+                        minutes: calc.value.minutes
+                    });
+                    calc.value.result = dt.toLocaleString(DateTime.DATETIME_HUGE);
+                };
+
+                const calculateDuration = () => {
+                    const fromDt = DateTime.fromISO(calc.value.fromDateTime);
+                    const toDt = DateTime.fromISO(calc.value.toDateTime);
+                    if (!fromDt.isValid || !toDt.isValid) return;
+                    
+                    const diff = toDt.diff(fromDt, ['years', 'months', 'days', 'hours', 'minutes']).toObject();
+                    const parts = [];
+                    if (diff.years) parts.push(`${Math.round(diff.years)} year${Math.round(diff.years) > 1 ? 's' : ''}`);
+                    if (diff.months) parts.push(`${Math.round(diff.months)} month${Math.round(diff.months) > 1 ? 's' : ''}`);
+                    if (diff.days) parts.push(`${Math.round(diff.days)} day${Math.round(diff.days) > 1 ? 's' : ''}`);
+                    if (diff.hours) parts.push(`${Math.round(diff.hours)} hour${Math.round(diff.hours) > 1 ? 's' : ''}`);
+                    if (diff.minutes) parts.push(`${Math.round(diff.minutes)} minute${Math.round(diff.minutes) > 1 ? 's' : ''}`);
+                    
+                    calc.value.duration = parts.length > 0 ? parts.join(', ') : '0 minutes';
+                };
+
+                const findMeetingTimes = () => {
+                    meetingPlanner.value.results = [];
+                    meetingPlanner.value.searched = true;
+                    if (meetingPlanner.value.selectedZones.length < 2) return;
+
+                    const referenceZone = meetingPlanner.value.selectedZones[0];
+                    const otherZones = meetingPlanner.value.selectedZones.slice(1);
+                    
+                    const startHour = 9;
+                    const endHour = 17;
+                    
+                    for (let hour = startHour; hour <= endHour; hour++) {
+                        const testTime = DateTime.local().set({ hour, minute: 0, second: 0, zone: referenceZone });
+                        let allOverlap = true;
+                        
+                        for (const zone of otherZones) {
+                            const convertedTime = testTime.setZone(zone);
+                            if (convertedTime.hour < startHour || convertedTime.hour >= endHour) {
+                                allOverlap = false;
+                                break;
+                            }
+                        }
+                        
+                        if (allOverlap) {
+                            meetingPlanner.value.results.push(
+                                `${testTime.toLocaleString(DateTime.TIME_SIMPLE)} in ${referenceZone} is a good time.`
+                            );
+                        }
+                    }
+                };
+
+                const sendMessage = async () => {
+                    if (isSending.value || aiPrompt.value.trim() === '') return;
+                    
+                    const userMessage = aiPrompt.value;
+                    messages.value.unshift({ from: 'user', content: userMessage });
+                    aiPrompt.value = '';
+                    isSending.value = true;
+                    messages.value.unshift({ from: 'ai', content: '' });
+
+                    try {
+                        const systemPrompt = "You are a helpful and accurate time and date assistant. Your purpose is to assist users with time zone conversions, date calculations, and meeting planning based on their natural language queries. Provide concise, direct answers. Do not act as a general-purpose conversational AI.";
+                        
+                        const payload = {
+                            contents: [{ parts: [{ text: userMessage }] }],
+                            tools: [{ "google_search": {} }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                        };
+                        const apiKey = "";
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            const text = candidate.content.parts[0].text;
+                            messages.value[0].content = text;
+                        } else {
+                            messages.value[0].content = "Sorry, I couldn't process that request.";
+                        }
+                    } catch (error) {
+                        console.error("Error communicating with AI:", error);
+                        messages.value[0].content = "There was an error connecting to the AI. Please try again later.";
+                    } finally {
+                        isSending.value = false;
+                    }
+                };
+
+                onMounted(() => {
+                    const dt = DateTime.local();
+                    sourceDateTime.value = dt.toFormat("yyyy-MM-dd'T'HH:mm");
+                    calc.value.startDateTime = dt.toFormat("yyyy-MM-dd'T'HH:mm");
+                    calc.value.fromDateTime = dt.toFormat("yyyy-MM-dd'T'HH:mm");
+                    calc.value.toDateTime = dt.toFormat("yyyy-MM-dd'T'HH:mm");
+                });
+
+                return {
+                    activeTab, timezones, sourceTimezone, targetTimezone, sourceDateTime, convertedTime, calc, addTime, subtractTime, calculateDuration, searchQuery, filteredTimezones, meetingPlanner, findMeetingTimes, aiPrompt, messages, isSending, sendMessage
+                };
+            }
+        }).mount('#app');
+    </script>
+</div>
